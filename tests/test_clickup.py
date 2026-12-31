@@ -22,7 +22,7 @@ ROOM = "todo.clickup_chambre"
 @pytest.fixture
 async def entry(hass, clickup):
     await hass.config.async_set_time_zone("Europe/Paris")
-    entry = MockConfigEntry(domain=DOMAIN, unique_id="7", title="Simon", data={"token": "x"}, options={"lists": ["11", "12"]})
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="7", title="Alex", data={"token": "x"}, options={"lists": ["11", "12"]})
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -214,6 +214,12 @@ async def test_same_names(hass, clickup):
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert hass.states.get("todo.clickup_maison_chambre")
+
+
+async def test_icon(hass, entry):
+    from homeassistant.loader import async_get_integration
+
+    assert (await async_get_integration(hass, DOMAIN)).has_branding
 
 
 async def test_http(hass, aioclient_mock):

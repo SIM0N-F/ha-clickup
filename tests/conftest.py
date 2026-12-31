@@ -43,7 +43,7 @@ class FakeClickUp:
         if self.fail:
             raise self.fail
         if path == "/user":
-            return {"user": {"id": 7, "username": "Simon"}}
+            return {"user": {"id": 7, "username": "Alex"}}
         if path == "/team":
             return {"teams": [{"id": "1", "name": "Maison"}]}
         if path == "/team/1/space":

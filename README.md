@@ -1,25 +1,69 @@
-# ClickUp pour Home Assistant
+<img src="custom_components/clickup/brand/icon.png" alt="" width="96">
 
-Affiche tes listes ClickUp comme des listes de tâches Home Assistant.
+# ClickUp for Home Assistant
 
-- Une liste ClickUp = une entité `todo.clickup_…`
-- Choisis un espace entier : ses nouvelles listes apparaissent toutes seules en 5 minutes environ
-- Cocher, décocher, ajouter, renommer, changer la date ou la description : tout part dans ClickUp
-- Mise à jour depuis ClickUp toutes les minutes environ
-- Les sous-tâches s'affichent sous la forme `Tâche › Sous-tâche`. Écrire `Tâche › Nouvelle étape` ajoute une sous-tâche
-- Une tâche cochée dans Home Assistant reste visible 24 h, pour pouvoir annuler
-- Supprimer n'est pas possible depuis Home Assistant, exprès : « Supprimer les éléments terminés » les effacerait aussi dans ClickUp
+[Version française](README.fr.md)
+
+Your ClickUp lists as native Home Assistant to-do lists, on your dashboards, in your automations and with your voice assistant.
+
+> Unofficial community project. It is not made, endorsed or supported by ClickUp or Home Assistant.
+
+## Features
+
+- One `todo` entity per ClickUp list
+- Tick, untick, add and rename tasks, change their due date or description: everything is sent to ClickUp
+- Changes made in ClickUp show up within about a minute
+- Follow a whole space: its new lists show up by themselves within about 5 minutes
+- Subtasks are shown as `Task › Subtask`. Add an item named `Task › New step` to create a subtask
+- A task ticked in Home Assistant stays visible for 24 hours, so you can undo it
+- Works with the free ClickUp plan
+- English and French
 
 ## Installation
 
-1. HACS > menu ⋮ > Dépôts personnalisés : coller l'adresse de ce dépôt, type « Intégration ».
-2. Télécharger « ClickUp », puis redémarrer Home Assistant.
-3. Dans ClickUp : avatar > Settings > Apps > API Token > Generate.
-4. Dans Home Assistant : Paramètres > Appareils et services > Ajouter > ClickUp, coller la clé, choisir les espaces ou les listes.
+Requires Home Assistant 2026.3 or later.
 
-La clé reste dans Home Assistant. Ne la mets jamais dans ce dépôt.
+1. In Home Assistant, open HACS (or the Marketplace), then ⋮ > Custom repositories.
+2. Paste `https://github.com/SIM0N-F/ha-clickup` and choose the type **Integration**.
+3. Download **ClickUp**, then restart Home Assistant.
 
-## Tests
+## Setup
 
-    pip install pytest-homeassistant-custom-component
-    pytest
+1. In ClickUp: avatar > **Settings** > **Apps** > **API Token** > **Generate**, then copy the token (it starts with `pk_`).
+2. In Home Assistant: **Settings** > **Devices & services** > **Add integration** > **ClickUp**.
+3. Paste the token, then choose whole spaces, single lists, or both.
+
+Use **Configure** on the integration to change this choice later.
+
+The token gives access to your whole ClickUp account. It is stored only in your Home Assistant and sent only to ClickUp. Never post it in an issue.
+
+## Good to know
+
+- **Deleting tasks is not possible from Home Assistant, on purpose.** "Remove completed items" would erase them in ClickUp too.
+- Ticking a task gives it the closed status of its list. Unticking it gives it back the first open status.
+- Tasks already closed in ClickUp are not shown.
+- ClickUp allows 100 requests a minute on most plans. With more than 40 lists, updates are spaced out.
+
+## Example
+
+```yaml
+actions:
+  - action: todo.add_item
+    target:
+      entity_id: todo.clickup_shopping
+    data:
+      item: Dishwasher tablets
+```
+
+## Development
+
+```
+pip install -r requirements_test.txt
+pytest
+```
+
+Bug reports and pull requests are welcome in [Issues](https://github.com/SIM0N-F/ha-clickup/issues).
+
+## License
+
+[MIT](LICENSE). ClickUp is a trademark of its owner.
