@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to ClickUp",
+        "description": "In ClickUp, click your avatar, then Settings > Apps > API Token > Generate. Copy the token (it starts with pk_) and paste it here.",
+        "data": { "token": "API token" }
+      },
+      "lists": {
+        "title": "Lists to show",
+        "description": "Each chosen list becomes a to-do list in Home Assistant. You can change this later.",
+        "data": { "lists": "Lists" }
+      },
+      "reauth_confirm": {
+        "title": "New ClickUp token",
+        "description": "ClickUp refused the saved token. Paste a new one.",
+        "data": { "token": "API token" }
+      }
+    },
+    "error": {
+      "invalid_auth": "ClickUp refused this token",
+      "cannot_connect": "ClickUp does not answer",
+      "no_selection": "Choose at least one list"
+    },
+    "abort": {
+      "already_configured": "This ClickUp account is already added",
+      "no_lists": "No list found in this ClickUp account",
+      "reauth_successful": "The new token is saved",
+      "unique_id_mismatch": "This token belongs to another ClickUp account"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Lists to show",
+        "data": { "lists": "Lists" }
+      }
+    },
+    "error": { "no_selection": "Choose at least one list" },
+    "abort": { "cannot_connect": "ClickUp does not answer" }
+  }
+}

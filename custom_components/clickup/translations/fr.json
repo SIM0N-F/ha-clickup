@@ -1,0 +1,42 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connexion à ClickUp",
+        "description": "Dans ClickUp, clique sur ton avatar, puis Paramètres > Apps > API Token > Générer. Copie la clé (elle commence par pk_) et colle-la ici.",
+        "data": { "token": "Clé d'accès" }
+      },
+      "lists": {
+        "title": "Listes à afficher",
+        "description": "Chaque liste choisie devient une liste de tâches dans Home Assistant. Tu pourras changer ce choix plus tard.",
+        "data": { "lists": "Listes" }
+      },
+      "reauth_confirm": {
+        "title": "Nouvelle clé ClickUp",
+        "description": "ClickUp a refusé la clé enregistrée. Colle une nouvelle clé.",
+        "data": { "token": "Clé d'accès" }
+      }
+    },
+    "error": {
+      "invalid_auth": "ClickUp refuse cette clé",
+      "cannot_connect": "ClickUp ne répond pas",
+      "no_selection": "Choisis au moins une liste"
+    },
+    "abort": {
+      "already_configured": "Ce compte ClickUp est déjà ajouté",
+      "no_lists": "Aucune liste trouvée dans ce compte ClickUp",
+      "reauth_successful": "La nouvelle clé est enregistrée",
+      "unique_id_mismatch": "Cette clé appartient à un autre compte ClickUp"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Listes à afficher",
+        "data": { "lists": "Listes" }
+      }
+    },
+    "error": { "no_selection": "Choisis au moins une liste" },
+    "abort": { "cannot_connect": "ClickUp ne répond pas" }
+  }
+}

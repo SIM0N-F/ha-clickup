@@ -1,0 +1,11 @@
+{
+  "domain": "clickup",
+  "name": "ClickUp",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://developer.clickup.com/docs/authentication",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "loggers": ["custom_components.clickup"],
+  "version": "0.1.0"
+}
