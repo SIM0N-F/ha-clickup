@@ -18,6 +18,7 @@ Tes listes ClickUp deviennent des listes de tâches Home Assistant, sur tes tabl
 - Une tâche cochée dans Home Assistant reste visible 24 h, pour pouvoir annuler
 - Fonctionne avec la version gratuite de ClickUp
 - En français et en anglais
+- Sa propre carte de tableau de bord, avec des étapes qui se replient
 
 ## Installation
 
@@ -36,6 +37,20 @@ Il faut Home Assistant 2026.3 ou plus récent.
 Le bouton **Configurer** de l'intégration permet de changer ce choix plus tard.
 
 La clé donne accès à tout ton compte ClickUp. Elle est enregistrée seulement dans ton Home Assistant et envoyée seulement à ClickUp. Ne la publie jamais dans une « issue ».
+
+## Carte de tableau de bord
+
+<img src="docs/card.png" alt="La carte Tâches ClickUp : des tâches aux étapes repliées, et les tâches terminées en bas" width="380">
+
+La carte de tâches de Home Assistant fonctionne. L'intégration apporte aussi la sienne, où les étapes se replient et où les tâches terminées sont rangées en bas. Il n'y a rien d'autre à installer : modifie un tableau de bord, ajoute une carte et cherche **Tâches ClickUp**.
+
+```yaml
+type: custom:clickup-tasks-card
+entity: todo.clickup_courses
+title: Courses # facultatif
+```
+
+Si la carte n'est pas dans la liste après une mise à jour, recharge complètement la page.
 
 ## Bon à savoir
 

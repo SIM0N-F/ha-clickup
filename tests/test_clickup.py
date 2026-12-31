@@ -222,6 +222,15 @@ async def test_icon(hass, entry):
     assert (await async_get_integration(hass, DOMAIN)).has_branding
 
 
+async def test_card(hass, entry, hass_client):
+    from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
+
+    [url] = [u for u in hass.data[DATA_EXTRA_MODULE_URL].urls if "clickup" in u]
+    answer = await (await hass_client()).get(url)
+    assert answer.status == 200
+    assert "clickup-tasks-card" in await answer.text()
+
+
 async def test_http(hass, aioclient_mock):
     client = ClickUpClient(async_get_clientsession(hass), "secret")
     url = "https://api.clickup.com/api/v2/user"

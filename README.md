@@ -18,6 +18,7 @@ Your ClickUp lists as native Home Assistant to-do lists, on your dashboards, in 
 - A task ticked in Home Assistant stays visible for 24 hours, so you can undo it
 - Works with the free ClickUp plan
 - English and French
+- Its own dashboard card, with subtasks that fold
 
 ## Installation
 
@@ -36,6 +37,20 @@ Requires Home Assistant 2026.3 or later.
 Use **Configure** on the integration to change this choice later.
 
 The token gives access to your whole ClickUp account. It is stored only in your Home Assistant and sent only to ClickUp. Never post it in an issue.
+
+## Dashboard card
+
+<img src="docs/card.png" alt="The ClickUp tasks card: tasks with folded subtasks, and completed tasks at the bottom" width="380">
+
+The standard Home Assistant to-do card works. The integration also brings its own card, where subtasks fold and completed tasks stay out of the way. There is nothing else to install: edit a dashboard, add a card and look for **ClickUp tasks**.
+
+```yaml
+type: custom:clickup-tasks-card
+entity: todo.clickup_shopping
+title: Shopping # optional
+```
+
+If the card is not in the list after an update, reload the page completely.
 
 ## Good to know
 

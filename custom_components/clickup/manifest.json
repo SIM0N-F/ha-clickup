@@ -5,6 +5,10 @@
     "@SIM0N-F"
   ],
   "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http"
+  ],
   "documentation": "https://github.com/SIM0N-F/ha-clickup",
   "integration_type": "service",
   "iot_class": "cloud_polling",
@@ -12,5 +16,5 @@
   "loggers": [
     "custom_components.clickup"
   ],
-  "version": "0.3.0"
+  "version": "0.4.0"
 }
