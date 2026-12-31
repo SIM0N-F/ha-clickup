@@ -11,8 +11,9 @@ from homeassistant.components.todo import (
     TodoListEntity,
     TodoListEntityFeature,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -40,9 +41,26 @@ async def async_setup_entry(
 ) -> None:
     """Add one to-do list per ClickUp list."""
     coordinator = entry.runtime_data
-    async_add_entities(
-        ClickUpTodoList(coordinator, list_id) for list_id in coordinator.list_ids
-    )
+    registry = er.async_get(hass)
+    known: set[str] = set()
+
+    @callback
+    def follow_lists() -> None:
+        """Add the new lists, remove the ones that are gone or not chosen."""
+        if not coordinator.last_update_success:
+            return
+        current = set(coordinator.list_ids)
+        for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+            if entity.unique_id not in current:
+                registry.async_remove(entity.entity_id)
+        new = [i for i in coordinator.list_ids if i not in known]
+        known.clear()
+        known.update(current)
+        if new:
+            async_add_entities(ClickUpTodoList(coordinator, i) for i in new)
+
+    follow_lists()
+    entry.async_on_unload(coordinator.async_add_listener(follow_lists))
 
 
 def due_from_clickup(value: str | int | None) -> date | datetime | None:
@@ -92,8 +110,7 @@ class ClickUpTodoList(CoordinatorEntity[ClickUpCoordinator], TodoListEntity):
         super().__init__(coordinator)
         self._list_id = list_id
         self._attr_unique_id = list_id
-        clickup_list = self._list
-        self._attr_name = clickup_list.name if clickup_list else list_id
+        self._last_name = list_id
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, coordinator.config_entry.entry_id)},
             name="ClickUp",
@@ -105,6 +122,17 @@ class ClickUpTodoList(CoordinatorEntity[ClickUpCoordinator], TodoListEntity):
     @property
     def _list(self) -> ClickUpList | None:
         return self.coordinator.data.get(self._list_id)
+
+    @property
+    def name(self) -> str:
+        """Return the name of the list, with its space if it is not unique."""
+        if clickup_list := self._list:
+            title = clickup_list.title
+            same = [i for i in self.coordinator.data.values() if i.title == title]
+            if len(same) > 1 and title != clickup_list.space:
+                title = f"{clickup_list.space} {title}"
+            self._last_name = title
+        return self._last_name
 
     @property
     def available(self) -> bool:

@@ -4,23 +4,30 @@
       "user": {
         "title": "Connect to ClickUp",
         "description": "In ClickUp, click your avatar, then Settings > Apps > API Token > Generate. Copy the token (it starts with pk_) and paste it here.",
-        "data": { "token": "API token" }
+        "data": {
+          "token": "API token"
+        }
       },
       "lists": {
-        "title": "Lists to show",
-        "description": "Each chosen list becomes a to-do list in Home Assistant. You can change this later.",
-        "data": { "lists": "Lists" }
+        "title": "Spaces and lists to show",
+        "description": "Choose a whole space to get its new lists automatically, or only some lists. You can change this later.",
+        "data": {
+          "spaces": "Whole spaces",
+          "lists": "Single lists"
+        }
       },
       "reauth_confirm": {
         "title": "New ClickUp token",
         "description": "ClickUp refused the saved token. Paste a new one.",
-        "data": { "token": "API token" }
+        "data": {
+          "token": "API token"
+        }
       }
     },
     "error": {
       "invalid_auth": "ClickUp refused this token",
       "cannot_connect": "ClickUp does not answer",
-      "no_selection": "Choose at least one list"
+      "no_selection": "Choose at least one space or list"
     },
     "abort": {
       "already_configured": "This ClickUp account is already added",
@@ -32,11 +39,19 @@
   "options": {
     "step": {
       "init": {
-        "title": "Lists to show",
-        "data": { "lists": "Lists" }
+        "title": "Spaces and lists to show",
+        "description": "Choose a whole space to get its new lists automatically, or only some lists. You can change this later.",
+        "data": {
+          "spaces": "Whole spaces",
+          "lists": "Single lists"
+        }
       }
     },
-    "error": { "no_selection": "Choose at least one list" },
-    "abort": { "cannot_connect": "ClickUp does not answer" }
+    "error": {
+      "no_selection": "Choose at least one space or list"
+    },
+    "abort": {
+      "cannot_connect": "ClickUp does not answer"
+    }
   }
 }

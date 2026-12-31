@@ -56,7 +56,7 @@ async def test_config_flow(hass, clickup):
     assert result["errors"] == {"base": "no_selection"}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"lists": ["11"]})
     assert result["type"] == "create_entry"
-    assert result["data"] == {"token": "x"} and result["options"] == {"lists": ["11"]}
+    assert result["data"] == {"token": "x"} and result["options"] == {"spaces": [], "lists": ["11"]}
     await hass.async_block_till_done()
     assert hass.states.get(ROOM).state == "3"
 
@@ -173,6 +173,47 @@ async def test_change_lists(hass, entry, clickup):
     assert hass.states.get("todo.clickup_portail") is None
     assert hass.states.get(ROOM).state == "3"
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_whole_space(hass, clickup, freezer):
+    async def tick(minutes=6):
+        freezer.tick(timedelta(minutes=minutes))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+
+    clickup.names["11"] = "List"
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="7", data={"token": "x"}, options={"spaces": ["5"]})
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("todo.clickup_maison").state == "3"
+    assert hass.states.get("todo.clickup_portail").state == "0"
+    clickup.names["13"] = "Terrasse"
+    clickup.add("z1", "Lames", 1, "13")
+    await tick()
+    assert hass.states.get("todo.clickup_terrasse").state == "1"
+    clickup.fail = ClickUpError("down")
+    await tick()
+    assert hass.states.get("todo.clickup_terrasse").state == "unavailable"
+    clickup.fail = None
+    del clickup.names["13"]
+    await tick()
+    assert hass.states.get("todo.clickup_terrasse") is None
+    clickup.names["13"] = "Terrasse"
+    await tick()
+    assert hass.states.get("todo.clickup_terrasse").state == "1"
+    clickup.names["11"] = "Travaux"
+    await tick(61)
+    assert hass.states.get("todo.clickup_maison").name == "ClickUp Travaux"
+
+
+async def test_same_names(hass, clickup):
+    clickup.names["12"] = "Chambre"
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="7", data={"token": "x"}, options={"spaces": ["5"]})
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("todo.clickup_maison_chambre")
 
 
 async def test_http(hass, aioclient_mock):

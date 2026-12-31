@@ -9,6 +9,7 @@ import aiohttp
 BASE_URL = "https://api.clickup.com/api/v2"
 TIMEOUT = aiohttp.ClientTimeout(total=30)
 MAX_PAGES = 10
+ACTIVE = {"archived": "false"}
 
 
 class ClickUpError(Exception):
@@ -63,25 +64,26 @@ class ClickUpClient:
         """Return the owner of the token."""
         return (await self._request("GET", "/user"))["user"]
 
-    async def get_all_lists(self) -> dict[str, str]:
-        """Return every open list as {id: "Space › Folder › List"}."""
+    async def get_spaces(self) -> dict[str, str]:
+        """Return the open spaces of every workspace as {id: name}."""
         result: dict[str, str] = {}
-        active = {"archived": "false"}
         for team in (await self._request("GET", "/team"))["teams"]:
-            spaces = await self._request("GET", f"/team/{team['id']}/space", active)
+            spaces = await self._request("GET", f"/team/{team['id']}/space", ACTIVE)
             for space in spaces["spaces"]:
-                path = f"/space/{space['id']}"
-                for item in (await self._request("GET", f"{path}/list", active))[
-                    "lists"
-                ]:
-                    result[str(item["id"])] = f"{space['name']} › {item['name']}"
-                for folder in (await self._request("GET", f"{path}/folder", active))[
-                    "folders"
-                ]:
-                    for item in folder.get("lists", []):
-                        result[str(item["id"])] = (
-                            f"{space['name']} › {folder['name']} › {item['name']}"
-                        )
+                result[str(space["id"])] = space["name"]
+        return result
+
+    async def get_space_lists(self, space_id: str) -> dict[str, str]:
+        """Return the open lists of a space as {id: "Folder › List"}."""
+        path = f"/space/{space_id}"
+        result: dict[str, str] = {}
+        for item in (await self._request("GET", f"{path}/list", ACTIVE))["lists"]:
+            result[str(item["id"])] = item["name"]
+        folders = await self._request("GET", f"{path}/folder", ACTIVE)
+        for folder in folders["folders"]:
+            for item in folder.get("lists", []):
+                if not item.get("archived"):
+                    result[str(item["id"])] = f"{folder['name']} › {item['name']}"
         return result
 
     async def get_list(self, list_id: str) -> dict[str, Any]:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import Any
 
 import voluptuous as vol
@@ -24,7 +25,7 @@ from homeassistant.helpers.selector import (
 )
 
 from .api import ClickUpAuthError, ClickUpClient, ClickUpError
-from .const import CONF_LISTS, DOMAIN
+from .const import CONF_LISTS, CONF_SPACES, DOMAIN
 from .coordinator import ClickUpConfigEntry
 
 TOKEN_SCHEMA = vol.Schema(
@@ -40,22 +41,51 @@ def _client(hass: HomeAssistant, token: str) -> ClickUpClient:
     return ClickUpClient(async_get_clientsession(hass), token)
 
 
-def _lists_schema(lists: dict[str, str], chosen: list[str]) -> vol.Schema:
-    return vol.Schema(
-        {
-            vol.Required(CONF_LISTS, default=chosen): SelectSelector(
-                SelectSelectorConfig(
-                    options=[
-                        SelectOptionDict(value=list_id, label=label)
-                        for list_id, label in sorted(
-                            lists.items(), key=lambda item: item[1].lower()
-                        )
-                    ],
-                    multiple=True,
+def _selector(options: dict[str, str]) -> SelectSelector:
+    return SelectSelector(
+        SelectSelectorConfig(
+            options=[
+                SelectOptionDict(value=value, label=label)
+                for value, label in sorted(
+                    options.items(), key=lambda item: item[1].lower()
                 )
-            )
-        }
+            ],
+            multiple=True,
+        )
     )
+
+
+@dataclass
+class Choices:
+    """The spaces and lists of a ClickUp account."""
+
+    spaces: dict[str, str]
+    lists: dict[str, str]
+
+    @classmethod
+    async def read(cls, client: ClickUpClient) -> Choices:
+        """Ask ClickUp."""
+        spaces = await client.get_spaces()
+        lists = {
+            list_id: f"{name} › {label}"
+            for space_id, name in spaces.items()
+            for list_id, label in (await client.get_space_lists(space_id)).items()
+        }
+        return cls(spaces, lists)
+
+    def schema(self, options: Mapping[str, Any]) -> vol.Schema:
+        """Return the form, filled with what is chosen now."""
+        return vol.Schema(
+            {
+                vol.Optional(
+                    key, default=[i for i in options.get(key, []) if i in choices]
+                ): _selector(choices)
+                for key, choices in (
+                    (CONF_SPACES, self.spaces),
+                    (CONF_LISTS, self.lists),
+                )
+            }
+        )
 
 
 class ClickUpConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -67,7 +97,7 @@ class ClickUpConfigFlow(ConfigFlow, domain=DOMAIN):
         """Start empty."""
         self._token = ""
         self._title = ""
-        self._lists: dict[str, str] = {}
+        self._choices = Choices({}, {})
 
     @staticmethod
     @callback
@@ -95,11 +125,11 @@ class ClickUpConfigFlow(ConfigFlow, domain=DOMAIN):
                 await self.async_set_unique_id(str(user["id"]))
                 self._abort_if_unique_id_configured()
                 try:
-                    self._lists = await _client(self.hass, token).get_all_lists()
+                    self._choices = await Choices.read(_client(self.hass, token))
                 except ClickUpError:
                     errors["base"] = "cannot_connect"
                 else:
-                    if not self._lists:
+                    if not self._choices.spaces:
                         return self.async_abort(reason="no_lists")
                     self._token = token
                     self._title = user.get("username") or "ClickUp"
@@ -114,15 +144,15 @@ class ClickUpConfigFlow(ConfigFlow, domain=DOMAIN):
         """Choose the lists."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            if user_input[CONF_LISTS]:
+            if user_input.get(CONF_SPACES) or user_input.get(CONF_LISTS):
                 return self.async_create_entry(
                     title=self._title,
                     data={CONF_TOKEN: self._token},
-                    options={CONF_LISTS: user_input[CONF_LISTS]},
+                    options=user_input,
                 )
             errors["base"] = "no_selection"
         return self.async_show_form(
-            step_id="lists", data_schema=_lists_schema(self._lists, []), errors=errors
+            step_id="lists", data_schema=self._choices.schema({}), errors=errors
         )
 
     async def async_step_reauth(
@@ -158,16 +188,17 @@ class ClickUpOptionsFlow(OptionsFlowWithReload):
         """Show the lists."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            if user_input[CONF_LISTS]:
+            if user_input.get(CONF_SPACES) or user_input.get(CONF_LISTS):
                 return self.async_create_entry(data=user_input)
             errors["base"] = "no_selection"
         try:
-            lists = await _client(
-                self.hass, self.config_entry.data[CONF_TOKEN]
-            ).get_all_lists()
+            choices = await Choices.read(
+                _client(self.hass, self.config_entry.data[CONF_TOKEN])
+            )
         except ClickUpError:
             return self.async_abort(reason="cannot_connect")
-        chosen = [i for i in self.config_entry.options[CONF_LISTS] if i in lists]
         return self.async_show_form(
-            step_id="init", data_schema=_lists_schema(lists, chosen), errors=errors
+            step_id="init",
+            data_schema=choices.schema(self.config_entry.options),
+            errors=errors,
         )

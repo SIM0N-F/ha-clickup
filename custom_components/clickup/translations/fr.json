@@ -4,23 +4,30 @@
       "user": {
         "title": "Connexion à ClickUp",
         "description": "Dans ClickUp, clique sur ton avatar, puis Paramètres > Apps > API Token > Générer. Copie la clé (elle commence par pk_) et colle-la ici.",
-        "data": { "token": "Clé d'accès" }
+        "data": {
+          "token": "Clé d'accès"
+        }
       },
       "lists": {
-        "title": "Listes à afficher",
-        "description": "Chaque liste choisie devient une liste de tâches dans Home Assistant. Tu pourras changer ce choix plus tard.",
-        "data": { "lists": "Listes" }
+        "title": "Espaces et listes à afficher",
+        "description": "Choisis un espace entier pour que ses nouvelles listes apparaissent toutes seules, ou seulement certaines listes. Tu pourras changer ce choix plus tard.",
+        "data": {
+          "spaces": "Espaces entiers",
+          "lists": "Listes seules"
+        }
       },
       "reauth_confirm": {
         "title": "Nouvelle clé ClickUp",
         "description": "ClickUp a refusé la clé enregistrée. Colle une nouvelle clé.",
-        "data": { "token": "Clé d'accès" }
+        "data": {
+          "token": "Clé d'accès"
+        }
       }
     },
     "error": {
       "invalid_auth": "ClickUp refuse cette clé",
       "cannot_connect": "ClickUp ne répond pas",
-      "no_selection": "Choisis au moins une liste"
+      "no_selection": "Choisis au moins un espace ou une liste"
     },
     "abort": {
       "already_configured": "Ce compte ClickUp est déjà ajouté",
@@ -32,11 +39,19 @@
   "options": {
     "step": {
       "init": {
-        "title": "Listes à afficher",
-        "data": { "lists": "Listes" }
+        "title": "Espaces et listes à afficher",
+        "description": "Choisis un espace entier pour que ses nouvelles listes apparaissent toutes seules, ou seulement certaines listes. Tu pourras changer ce choix plus tard.",
+        "data": {
+          "spaces": "Espaces entiers",
+          "lists": "Listes seules"
+        }
       }
     },
-    "error": { "no_selection": "Choisis au moins une liste" },
-    "abort": { "cannot_connect": "ClickUp ne répond pas" }
+    "error": {
+      "no_selection": "Choisis au moins un espace ou une liste"
+    },
+    "abort": {
+      "cannot_connect": "ClickUp ne répond pas"
+    }
   }
 }

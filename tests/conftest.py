@@ -25,6 +25,7 @@ class FakeClickUp:
         self.calls = []
         self.fail = None
         self.missing = set()
+        self.names = {"11": "Chambre", "12": "Portail"}
         self.tasks = {}
         self.next_id = 100
         self.add("t1", "Poser le volet", 2, description="Moteur\n")
@@ -48,7 +49,7 @@ class FakeClickUp:
         if path == "/team/1/space":
             return {"spaces": [{"id": "5", "name": "Maison"}]}
         if path == "/space/5/list":
-            return {"lists": [{"id": "11", "name": "Chambre"}]}
+            return {"lists": [{"id": i, "name": n} for i, n in self.names.items() if i != "12"]}
         if path == "/space/5/folder":
             return {"folders": [{"name": "Dehors", "lists": [{"id": "12", "name": "Portail"}]}]}
         if m := re.fullmatch(r"/list/(\d+)(/task)?", path):
@@ -56,7 +57,7 @@ class FakeClickUp:
             if list_id in self.missing:
                 raise ClickUpNotFoundError(path)
             if not m[2]:
-                return {"id": list_id, "name": {"11": "Chambre", "12": "Portail"}[list_id], "statuses": STATUSES}
+                return {"id": list_id, "name": self.names[list_id], "space": {"id": "5", "name": "Maison"}, "statuses": STATUSES}
             if method == "POST":
                 self.next_id += 1
                 tid = f"n{self.next_id}"
