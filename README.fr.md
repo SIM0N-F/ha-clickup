@@ -40,7 +40,7 @@ La clé donne accès à tout ton compte ClickUp. Elle est enregistrée seulement
 
 ## Carte de tableau de bord
 
-<img src="docs/card.png" alt="La carte Tâches ClickUp : des tâches aux étapes repliées, et les tâches terminées en bas" width="380">
+<img src="docs/card.fr.png" alt="La carte Tâches ClickUp : des tâches aux étapes repliées, et les tâches terminées en bas" width="380">
 
 La carte de tâches de Home Assistant fonctionne. L'intégration apporte aussi la sienne, où les étapes se replient et où les tâches terminées sont rangées en bas. Il n'y a rien d'autre à installer : modifie un tableau de bord, ajoute une carte et cherche **Tâches ClickUp**.
 
